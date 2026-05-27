@@ -70,6 +70,8 @@ async def fetch_company_profile(ticker: str) -> CompanyProfile:
             client.get(f"{FMP_STABLE}/income-statement{_q(ticker, api_key, '&limit=1')}"),
         )
 
+    if prof_resp.status_code == 402:
+        raise ValueError(f"{ticker} requires a premium FMP plan — upgrade at financialmodelingprep.com/pricing")
     if prof_resp.status_code != 200 or not prof_resp.json():
         raise ValueError(f"Ticker not found: {ticker}")
 
@@ -129,6 +131,8 @@ async def fetch_historical_financials(ticker: str) -> List[HistoricalYear]:
     balance = bs_resp.json() if bs_resp.status_code == 200 else []
     cashflow = cf_resp.json() if cf_resp.status_code == 200 else []
 
+    if inc_resp.status_code == 402:
+        raise ValueError(f"{ticker} requires a premium FMP plan — upgrade at financialmodelingprep.com/pricing")
     if not income:
         raise ValueError(f"No financial data returned for {ticker}")
 
